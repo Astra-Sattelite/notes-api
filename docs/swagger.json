@@ -27,7 +27,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/main.CreateNoteRequest"
+                            "$ref": "#/definitions/notes.CreateNoteRequest"
                         }
                     }
                 ],
@@ -35,7 +35,7 @@
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/main.Note"
+                            "$ref": "#/definitions/notes.Note"
                         }
                     },
                     "400": {
@@ -55,7 +55,7 @@
         }
     },
     "definitions": {
-        "main.CreateNoteRequest": {
+        "notes.CreateNoteRequest": {
             "type": "object",
             "properties": {
                 "body": {
@@ -68,7 +68,7 @@
                 }
             }
         },
-        "main.Note": {
+        "notes.Note": {
             "type": "object",
             "properties": {
                 "body": {

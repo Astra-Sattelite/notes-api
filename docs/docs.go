@@ -35,7 +35,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/main.CreateNoteRequest"
+                            "$ref": "#/definitions/notes.CreateNoteRequest"
                         }
                     }
                 ],
@@ -43,7 +43,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/main.Note"
+                            "$ref": "#/definitions/notes.Note"
                         }
                     },
                     "400": {
@@ -63,7 +63,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "main.CreateNoteRequest": {
+        "notes.CreateNoteRequest": {
             "type": "object",
             "properties": {
                 "body": {
@@ -76,7 +76,7 @@ const docTemplate = `{
                 }
             }
         },
-        "main.Note": {
+        "notes.Note": {
             "type": "object",
             "properties": {
                 "body": {

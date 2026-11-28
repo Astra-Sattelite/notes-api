@@ -1,6 +1,6 @@
 basePath: /
 definitions:
-  main.CreateNoteRequest:
+  notes.CreateNoteRequest:
     properties:
       body:
         example: Hello from Swagger
@@ -9,7 +9,7 @@ definitions:
         example: First note
         type: string
     type: object
-  main.Note:
+  notes.Note:
     properties:
       body:
         type: string
@@ -36,14 +36,14 @@ paths:
         name: note
         required: true
         schema:
-          $ref: '#/definitions/main.CreateNoteRequest'
+          $ref: '#/definitions/notes.CreateNoteRequest'
       produces:
       - application/json
       responses:
         "201":
           description: Created
           schema:
-            $ref: '#/definitions/main.Note'
+            $ref: '#/definitions/notes.Note'
         "400":
           description: bad json or title is required
           schema:
