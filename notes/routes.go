@@ -57,6 +57,17 @@ func (s *Server) createNote(resp http.ResponseWriter, req *http.Request) {
 	writeJSON(resp, http.StatusCreated, note)
 }
 
+// getNote godoc
+// @Summary     Get a note by id
+// @Description Returns one note by its id
+// @Tags        notes
+// @Produce     json
+// @Param       id path int true "Note ID" minimum(1) example(1)
+// @Success     200 {object} notes.Note
+// @Failure     400 {string} string "bad id"
+// @Failure     404 {string} string "not found"
+// @Failure     500 {string} string "internal error"
+// @Router      /notes/{id} [get]
 func (s *Server) getNote(resp http.ResponseWriter, req *http.Request) {
 	// Get id from URL
 	id, err := strconv.ParseInt(chi.URLParam(req, "id"), 10, 64)

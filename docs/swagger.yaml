@@ -12,12 +12,16 @@ definitions:
   notes.Note:
     properties:
       body:
+        example: Hello from Swagger
         type: string
       created_at:
+        example: "2026-11-28T12:00:00Z"
         type: string
       id:
+        example: 1
         type: integer
       title:
+        example: First note
         type: string
     type: object
 info:
@@ -53,6 +57,39 @@ paths:
           schema:
             type: string
       summary: Create a note
+      tags:
+      - notes
+  /notes/{id}:
+    get:
+      description: Returns one note by its id
+      parameters:
+      - description: Note ID
+        example: 1
+        in: path
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/notes.Note'
+        "400":
+          description: bad id
+          schema:
+            type: string
+        "404":
+          description: not found
+          schema:
+            type: string
+        "500":
+          description: internal error
+          schema:
+            type: string
+      summary: Get a note by id
       tags:
       - notes
 swagger: "2.0"
