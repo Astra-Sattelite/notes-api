@@ -16,7 +16,7 @@ type Server struct {
 }
 
 func RegisterRoutes(router chi.Router, db *pgxpool.Pool) {
-	s := &Server{store: &Store{db: db}}
+	s := &Server{store: NewStore(db)}
 
 	router.Post("/notes", s.createNote)
 	router.Get("/notes/{id}", s.getNote)

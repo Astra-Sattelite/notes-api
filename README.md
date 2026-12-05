@@ -2,18 +2,34 @@
 
 A simple REST API for notes built with Go, Chi, PostgreSQL, and Redis.
 
+## Quick Start
+
+```bash
+cp .env.example .env
+make dev
+```
+
+`make dev` sets everything up and starts the API:
+
+- API: `http://localhost:8080`
+- Swagger: `http://localhost:8080/swagger/index.html` (only when `APP_ENV=dev`)
+
+No Make? See [Without Make](#without-make).
+
 ## Tech Stack
 - Go + Chi
-- PostgreSQL 17
-- Redis 7
+- PostgreSQL 17 + Redis 7
+- Goose (migrations)
+- sqlc (generates Go code from SQL)
 - Docker Compose
 - Swagger (swaggo)
 
 ## Requirements
 - Go
 - Docker + Docker Compose
-- Make (optional)
-- [swag](https://github.com/swaggo/swag) CLI (only to regenerate Swagger docs)
+- Make (optional, enables `make dev`)
+
+The `goose`, `sqlc` and `swag` CLIs are installed automatically by `make init`.
 
 ## Setup
 
@@ -43,36 +59,33 @@ SWAGGER_DESCRIPTION=Simple notes API on Go, PostgreSQL and Redis
 | `SWAGGER_TITLE`       | no       | Title shown in Swagger UI                                   |
 | `SWAGGER_DESCRIPTION` | no       | Description shown in Swagger UI                             |
 
-**2. Start PostgreSQL and Redis**
+**2. Run**
 
 ```bash
-docker compose up -d
+make dev    # set up everything and start the API
+make init   # set up only (safe to run repeatedly)
 ```
 
-**3. Install dependencies**
+`make init` installs the CLI tools, downloads dependencies, starts PostgreSQL and Redis, applies migrations and generates the sqlc code and Swagger docs.
+
+### Without Make
 
 ```bash
+docker compose up -d --wait
+
 go mod download
-```
-
-**4. Generate Swagger docs**
-
-```bash
+go install github.com/pressly/goose/v3/cmd/goose@latest
+go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
 go install github.com/swaggo/swag/cmd/swag@latest
+
+goose -dir db/migrations postgres "postgres://app:app@localhost:5432/notes" up
+sqlc generate
 swag init
-```
 
-The `docs/` folder must exist before the first run, otherwise the project won't compile. Run `swag init` again after changing handler comments or request/response types.
-
-**5. Run the API**
-
-```bash
 go run .
 ```
 
-API: `http://localhost:8080`
-
-Swagger: `http://localhost:8080/swagger/index.html` (only when `APP_ENV=dev`)
+The `dbgen/` and `docs/` folders must exist before the first run, otherwise the project won't compile. Run `sqlc generate` after changing SQL queries or migrations, and `swag init` after changing handler comments or request/response types.
 
 ## API Routes
 
@@ -157,46 +170,60 @@ curl -i localhost:8080/notes/1
 
 ## Development Commands
 
-| Command             | Description                           |
-|---------------------|---------------------------------------|
-| `make run`          | Run the API                           |
-| `make build`        | Build the project                     |
-| `make test`         | Run tests                             |
-| `make check`        | Run checks (tests)                    |
-| `make fmt`          | Format code                           |
-| `make tidy`         | Update Go dependencies                |
-| `make swagger`      | Regenerate Swagger docs               |
-| `make docker-up`    | Start PostgreSQL and Redis            |
-| `make docker-down`  | Stop services                         |
-| `make docker-logs`  | View Docker logs                      |
-| `make docker-clean` | Stop services and delete data         |
+| Command                       | Description                                         |
+|-------------------------------|-----------------------------------------------------|
+| `make dev`                    | Run `init`, then start the API                      |
+| `make init`                   | Set up the project from scratch (safe to repeat)    |
+| `make run`                    | Start the API only                                  |
+| `make check`                  | Run `go vet`, tests and build                       |
+| `make fmt`                    | Format code                                         |
+| `make migrate-up`             | Apply migrations                                    |
+| `make migrate-down`           | Roll back the last migration                        |
+| `make migrate-new name=<name>`| Create a new migration                              |
+| `make sqlc`                   | Regenerate Go code from SQL (`dbgen/`)              |
+| `make swagger`                | Regenerate Swagger docs                             |
+| `make docker-down`            | Stop PostgreSQL and Redis                           |
+| `make docker-clean`           | Stop services and delete data                       |
 
 ## Database
 
-Database initialization runs automatically from `db/init.sql` when PostgreSQL creates a new data directory.
+The schema is managed with Goose migrations in `db/migrations/`; `make init` applies them automatically. SQL queries live in `db/queries/`, and `make sqlc` turns them into Go code in `dbgen/`.
+
+To change the schema:
+
+```bash
+make migrate-new name=add_something   # edit the created file
+make migrate-up
+make sqlc
+```
 
 To reset the database (deletes all data):
 
 ```bash
-docker compose down -v
-docker compose up -d
+make docker-clean
+make dev
 ```
 
 ## Project Structure
 
 ```text
 .
-├── db/          # SQL initialization
+├── db/
+│   ├── migrations/  # Goose migrations
+│   └── queries/     # SQL queries for sqlc
+├── dbgen/       # Go code generated by sqlc
 ├── docs/        # Swagger documentation (generated by swag)
 ├── health/      # PostgreSQL health checks
-├── notes/       # Notes: models, store (SQL), routes
+├── notes/       # Notes: models, store (sqlc), routes
 │   ├── models.go
 │   ├── store.go
 │   └── routes.go
 ├── rcache/      # Redis routes
 ├── main.go      # Entry point
 ├── compose.yaml
+├── sqlc.yaml
 ├── Makefile
 ├── go.mod
+├── .env.example
 └── .env
 ```
